@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>VXACAM — SEE EVERY DETAIL</title>
+<style>
+:root{color-scheme:dark;--bg:#08090b;--glass:rgba(255,255,255,.105);--glass2:rgba(255,255,255,.16);--line:rgba(255,255,255,.2);--muted:#a7abb3;--white:#f7f8fa;--accent:#fff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{overflow:hidden}button,input,select{font:inherit}button{color:inherit;cursor:pointer;border:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.app{position:relative;min-height:100svh;max-width:100vw;overflow:hidden;background:radial-gradient(ellipse at 50% -20%,#34383f 0%,#17191d 34%,#08090b 75%)}
+.topbar{position:absolute;z-index:5;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 14px) 18px 12px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.brand{pointer-events:auto;letter-spacing:.17em;font-size:13px;font-weight:800}.brand small{display:block;margin-top:4px;color:#aeb2ba;font-size:8px;letter-spacing:.22em;font-weight:600}
+.top-actions{display:flex;gap:9px;pointer-events:auto}
+.glass-btn,.pill,.nav{background:linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.055));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 28px rgba(0,0,0,.18);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%)}
+.glass-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:17px;transition:transform .2s,background .2s}.glass-btn:active,.pill:active{transform:scale(.94)}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:76px 0 190px}
+.camera-frame{position:absolute;inset:0;overflow:hidden;background:#101216}
+#video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(1)}
+.camera-frame:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.32),transparent 25%,transparent 67%,rgba(0,0,0,.34))}
+#canvas{display:none}
+.guide{position:absolute;z-index:2;inset:22% 9% 25%;border:1px solid rgba(255,255,255,.22);border-radius:3px;pointer-events:none;opacity:.55}
+.guide:before,.guide:after{content:"";position:absolute;background:rgba(255,255,255,.32)}
+.guide:before{width:1px;height:100%;left:50%}.guide:after{height:1px;width:100%;top:50%}
+.status{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 78px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(18px);font-size:10px;letter-spacing:.08em;color:#e7e9ed;white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:#b8f4c5;box-shadow:0 0 10px #8cffaa}.status.off .dot{background:#ffc66b;box-shadow:none}
+.hud-top{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 128px);left:0;right:0;display:flex;justify-content:center;gap:8px}
+.pill{border-radius:99px;padding:8px 13px;font-size:11px;color:#f2f3f5;min-width:52px}
+.pill.active{background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.48);box-shadow:0 0 22px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.35)}
+.hud-bottom{position:absolute;z-index:4;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 148px);display:flex;align-items:center;justify-content:center;gap:20px}
+.shutter{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.94);padding:5px;box-shadow:0 0 0 5px rgba(255,255,255,.12),0 8px 30px rgba(0,0,0,.3);backdrop-filter:blur(16px);display:grid;place-items:center;transition:transform .15s}
+.shutter:active{transform:scale(.92)}.shutter span{width:100%;height:100%;border-radius:50%;background:#fff;display:block}
+.shutter.recording span{background:#ff4545;border-radius:9px;width:27px;height:27px}
+.side-control{width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(18px);display:grid;place-items:center;font-size:18px}
+.side-control img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.timer{position:absolute;z-index:4;bottom:calc(env(safe-area-inset-bottom) + 235px);left:50%;transform:translateX(-50%);font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.12em;opacity:0;transition:opacity .2s}.timer.show{opacity:1}
+.bottom-area{position:absolute;z-index:6;bottom:0;left:0;right:0;padding:0 16px calc(env(safe-area-inset-bottom) + 16px)}
+.mode-nav{max-width:390px;margin:0 auto 14px;padding:6px;border-radius:25px;display:flex;gap:4px;background:linear-gradient(130deg,rgba(255,255,255,.22),rgba(255,255,255,.075));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 40px rgba(0,0,0,.35);backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%)}
+.mode{flex:1;min-height:53px;border-radius:19px;background:transparent;color:#b8bbc2;font-size:10px;font-weight:750;letter-spacing:.13em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:all .25s}
+.mode .ico{font-size:17px;line-height:1}.mode.active{color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.29),rgba(255,255,255,.12));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 5px 18px rgba(0,0,0,.15)}
+.brandline{text-align:center;color:rgba(255,255,255,.52);font-size:8px;letter-spacing:.25em;font-weight:650}
+.overlay{position:absolute;z-index:10;inset:0;background:rgba(0,0,0,.52);backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center;padding:16px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.overlay.open{display:flex}.sheet{width:min(100%,520px);max-height:78svh;overflow:auto;border-radius:28px;padding:20px;background:linear-gradient(145deg,rgba(39,42,48,.94),rgba(17,19,23,.94));border:1px solid rgba(255,255,255,.19);box-shadow:0 20px 70px rgba(0,0,0,.5);backdrop-filter:blur(30px)}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.sheet h2{margin:0;font-size:17px;letter-spacing:.02em}.close{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.12);font-size:18px}
+.setting{padding:13px 0;border-top:1px solid rgba(255,255,255,.09)}.setting-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}.setting label{font-size:12px;color:#e6e8ec}.setting output,.setting small{font-size:10px;color:#a9afb8}
+.setting input[type=range]{width:100%;accent-color:white}.setting select{background:#292d33;color:#fff;border:1px solid #555b65;border-radius:10px;padding:8px 10px;max-width:58%}
+.setting select:disabled,.setting input:disabled{opacity:.35}
+.note{color:#aeb3bc;font-size:11px;line-height:1.5;margin:8px 0 0}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gallery-item{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#272a30}.gallery-item img,.gallery-item video{width:100%;height:100%;object-fit:cover}.gallery-item button{position:absolute;right:5px;bottom:5px;border-radius:20px;padding:5px 8px;background:rgba(0,0,0,.65);font-size:10px}
+.empty{text-align:center;padding:35px 10px;color:#aeb3bc;font-size:12px}
+.loading{position:absolute;z-index:8;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(7,8,10,.88);backdrop-filter:blur(15px);transition:opacity .3s}.loading.hidden{opacity:0;pointer-events:none}.spinner{width:35px;height:35px;border:2px solid rgba(255,255,255,.18);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin-bottom:14px}@keyframes spin{to{transform:rotate(360deg)}}
+.loading p{font-size:11px;color:#c3c7ce;letter-spacing:.12em}.toast{position:absolute;z-index:20;top:calc(env(safe-area-inset-top) + 112px);left:50%;transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:10px 15px;border-radius:20px;background:rgba(20,22,26,.86);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(20px);font-size:11px;white-space:nowrap;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.error{position:absolute;z-index:9;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:35px;background:rgba(7,8,10,.94)}.error.show{display:flex}.error-card{max-width:310px}.error-card h2{font-size:20px}.error-card p{font-size:12px;line-height:1.6;color:#b4bac3}
+@media(min-width:700px){.stage{padding-bottom:190px}.camera-frame{inset:18px 20%;border-radius:28px;border:1px solid rgba(255,255,255,.1)}.camera-frame:after{border-radius:28px}.topbar{padding-left:28px;padding-right:28px}.hud-bottom{bottom:calc(env(safe-area-inset-bottom) + 145px)}.bottom-area{bottom:10px}.status{top:95px}.hud-top{top:145px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">VXACAM<small>SEE EVERY DETAIL</small></div>
+    <div class="top-actions">
+      <button class="glass-btn" id="galleryBtn" aria-label="Gallery" title="Gallery">▧</button>
+      <button class="glass-btn" id="settingsBtn" aria-label="Pengaturan" title="Pengaturan">⚙</button>
+      <button class="glass-btn" id="fullBtn" aria-label="Fullscreen" title="Fullscreen">⛶</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="camera-frame">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="canvas"></canvas>
+      <div class="guide"></div>
+    </div>
+    <div class="status off" id="cameraStatus"><span class="dot"></span><span id="statusText">KAMERA NONAKTIF</span></div>
+    <div class="hud-top" id="zoomControls">
+      <button class="pill" data-zoom="0.6">0.6×</button>
+      <button class="pill active" data-zoom="1">1×</button>
+      <button class="pill" data-zoom="2">2×</button>
+    </div>
+    <div class="timer" id="timer">00:00</div>
+    <div class="hud-bottom">
+      <button class="side-control" id="switchBtn" aria-label="Ganti kamera" title="Ganti kamera">↻</button>
+      <button class="shutter" id="shutter" aria-label="Ambil foto"><span></span></button>
+      <button class="side-control" id="flashBtn" aria-label="Flash" title="Flash">ϟ</button>
+    </div>
+  </main>
+
+  <nav class="bottom-area">
+    <div class="mode-nav">
+      <button class="mode" data-mode="video"><span class="ico">▣</span>VIDEO</button>
+      <button class="mode active" data-mode="photo"><span class="ico">◎</span>FOTO</button>
+      <button class="mode" data-mode="pro"><span class="ico">◈</span>PRO</button>
+    </div>
+    <div class="brandline">VXACAM · OPTICAL EXPERIENCE</div>
+  </nav>
+
+  <div class="loading" id="loading"><div class="spinner"></div><p>MENYIAPKAN KAMERA</p></div>
+  <div class="error" id="error"><div class="error-card"><h2>Kamera belum tersedia</h2><p id="errorText">Izinkan akses kamera dan mikrofon, lalu coba kembali. Pastikan website dibuka melalui HTTPS atau localhost.</p><button class="pill active" id="retryBtn">COBA LAGI</button></div></div>
+  <div class="toast" id="toast"></div>
+
+  <section class="overlay" id="settingsOverlay">
+    <div class="sheet">
+      <div class="sheet-head"><h2>Pengaturan Kamera</h2><button class="close" data-close="settingsOverlay">×</button></div>
+      <div class="setting"><div class="setting-top"><label for="quality">Kualitas video</label><select id="quality"><option value="1080">Full HD · 1080p</option><option value="720">HD · 720p</option><option value="2160">4K · jika didukung</option></select></div><small>Resolusi aktual mengikuti kemampuan kamera dan browser.</small></div>
+      <div class="setting"><div class="setting-top"><label for="photoQuality">Kualitas foto</label><output id="photoQualityOut">100%</output></div><input id="photoQuality" type="range" min="70" max="100" value="100"></div>
+      <div class="setting"><div class="setting-top"><label for="exposure">Exposure compensation</label><output id="exposureOut">0</output></div><input id="exposure" type="range" min="-2" max="2" step=".1" value="0"></div>
+      <div class="setting"><div class="setting-top"><label for="focus">Fokus manual</label><output id="focusOut">Auto</output></div><input id="focus" type="range" min="0" max="1" step=".01" value="0" disabled></div>
+      <div class="setting"><div class="setting-top"><label for="whiteBalance">White balance</label><select id="whiteBalance" disabled><option value="continuous">Auto</option><option value="manual">Manual</option></select></div></div>
+      <div class="setting"><div class="setting-top"><label>ISO</label><small id="isoState">Tidak didukung browser</small></div></div>
+      <div class="setting"><div class="setting-top"><label>Shutter speed</label><small id="shutterState">Tidak didukung browser</small></div></div>
+      <p class="note">Kontrol PRO hanya aktif jika perangkat dan browser mengekspos kemampuan tersebut. Aplikasi tidak dapat menambahkan lensa ultrawide, optical stabilization, atau kualitas sensor yang tidak dimiliki perangkat.</p>
+    </div>
+  </section>
+
+  <section class="overlay" id="galleryOverlay">
+    <div class="sheet">
+      <div class="sheet-head"><h2>Gallery VXACAM</h2><button class="close" data-close="galleryOverlay">×</button></div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="empty" id="galleryEmpty">Belum ada foto atau video tersimpan.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d');
+ let stream=null,track=null,mode='photo',facing='environment',recorder=null,recordedChunks=[],recording=false,recordStart=0,timerInterval=null,flashMode='off',gallery=[],currentZoom=1,toastTimer;
+ const dbName='vxacam-gallery-v1';
+ function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
+ function setLoading(v){$('loading').classList.toggle('hidden',!v)}
+ function setStatus(on,text){$('cameraStatus').classList.toggle('off',!on);$('statusText').textContent=text}
+ function showError(msg){$('errorText').textContent=msg;$('error').classList.add('show');setLoading(false)}
+ function hideError(){$('error').classList.remove('show')}
+ function dbOpen(){return new Promise((resolve,reject)=>{const req=indexedDB.open(dbName,1);req.onupgradeneeded=()=>req.result.createObjectStore('items',{keyPath:'id',autoIncrement:true});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+ async function saveItem(blob,type){try{const db=await dbOpen();await new Promise((resolve,reject)=>{const tx=db.transaction('items','readwrite');tx.objectStore('items').add({blob,type,created:Date.now()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();await loadGallery()}catch(e){toast('Penyimpanan browser tidak tersedia')}}
+ async function loadGallery(){try{const db=await dbOpen();gallery=await new Promise((resolve,reject)=>{const r=db.transaction('items').objectStore('items').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});db.close();renderGallery()}catch(e){}}
+ function renderGallery(){const grid=$('galleryGrid');grid.innerHTML='';$('galleryEmpty').style.display=gallery.length?'none':'block';gallery.slice().reverse().forEach(item=>{const url=URL.createObjectURL(item.blob),el=document.createElement('div');el.className='gallery-item';const media=document.createElement(item.type==='video'?'video':'img');media.src=url;if(item.type==='video'){media.muted=true;media.playsInline=true}else media.alt='Foto VXACAM';const dl=document.createElement('button');dl.textContent='↓';dl.onclick=()=>downloadBlob(item.blob,`${item.type==='video'?'vxacam-video':'vxacam-photo'}-${item.id}.${item.type==='video'?'webm':'jpg'}`);el.append(media,dl);grid.append(el)})}
+ function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+ async function startCamera(){
+   setLoading(true);hideError();
+   try{
+     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Browser ini tidak mendukung akses kamera. Gunakan browser modern melalui HTTPS.');
+     if(stream)stream.getTracks().forEach(t=>t.stop());
+     const q=Number($('quality').value);
+     const constraints={audio:mode==='video'?{echoCancellation:true,noiseSuppression:true}:false,video:{facingMode:{ideal:facing},width:{ideal:q===2160?3840:q===1080?1920:1280},height:{ideal:q===2160?2160:q===1080?1080:720}}};
+     stream=await navigator.mediaDevices.getUserMedia(constraints);video.srcObject=stream;await video.play();track=stream.getVideoTracks()[0];
+     setStatus(true,'KAMERA AKTIF');setLoading(false);await updateCapabilities();
+   }catch(e){showError(e.name==='NotAllowedError'?'Izin kamera ditolak. Aktifkan izin kamera dari pengaturan browser.':e.message||'Kamera tidak dapat diakses.')}
+ }
+ async function updateCapabilities(){
+   if(!track)return;const caps=track.getCapabilities?.()||{},settings=track.getSettings?.()||{};
+   const zoomBtns=[...document.querySelectorAll('[data-zoom]')];
+   zoomBtns.forEach(b=>{const z=Number(b.dataset.zoom),supported=caps.zoom?(z>=caps.zoom.min&&z<=caps.zoom.max):z===1;b.disabled=!supported;b.style.opacity=supported?'1':'.3';b.classList.toggle('active',z===currentZoom)});
+   $('focus').disabled=!caps.focusDistance;$('whiteBalance').disabled=!caps.whiteBalanceMode;
+   if(caps.focusDistance){$('focus').min=caps.focusDistance.min;$('focus').max=caps.focusDistance.max;$('focus').value=settings.focusDistance||caps.focusDistance.max;$('focusOut').textContent='Tersedia'}
+   $('exposure').disabled=!caps.exposureCompensation;
+   if(caps.exposureCompensation){$('exposure').min=caps.exposureCompensation.min;$('exposure').max=caps.exposureCompensation.max;$('exposure').step=caps.exposureCompensation.step||.1}
+   $('isoState').textContent=caps.iso?'Didukung perangkat':'Tidak didukung browser';
+   $('shutterState').textContent=caps.exposureTime?'Didukung perangkat':'Tidak didukung browser';
+   $('flashBtn').style.opacity=caps.torch?'1':'.35';
+   $('flashBtn').title=caps.torch?'Flash / torch':'Flash tidak didukung perangkat';
+   if(settings.width&&settings.height)toast(`${settings.width} × ${settings.height}`);
+ }
+ async function applyConstraint(key,value){if(!track)return;try{await track.applyConstraints({advanced:[{[key]:value}]});return true}catch(e){toast('Kontrol tidak didukung');return false}}
+ async function setZoom(z){if(!track)return;const caps=track.getCapabilities?.()||{};if(!caps.zoom||z<caps.zoom.min||z>caps.zoom.max){toast('Zoom ini tidak didukung kamera');return}try{await track.applyConstraints({advanced:[{zoom:z}]});currentZoom=z;document.querySelectorAll('[data-zoom]').forEach(b=>b.classList.toggle('active',Number(b.dataset.zoom)===z))}catch(e){toast('Zoom tidak dapat diterapkan')}}
+ async function takePhoto(){
+   if(!track||!video.videoWidth){toast('Kamera belum siap');return}
+   const caps=track.getCapabilities?.()||{};
+   try{
+     if('ImageCapture'in window){const imageCapture=new ImageCapture(track);try{const blob=await imageCapture.takePhoto();await saveItem(blob,'photo');downloadBlob(blob,`vxacam-${Date.now()}.jpg`);toast('Foto berhasil disimpan');return}catch(e){}}
+     canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0,canvas.width,canvas.height);
+     canvas.toBlob(async blob=>{if(blob){await saveItem(blob,'photo');downloadBlob(blob,`vxacam-${Date.now()}.jpg`);toast('Foto berhasil disimpan')}else toast('Gagal mengambil foto')},'image/jpeg',Number($('photoQuality').value)/100);
+   }catch(e){toast('Gagal mengambil foto')}
+ }
+ function startRecording(){
+   if(!stream)return;const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const mime=types.find(t=>MediaRecorder.isTypeSupported(t));
+   try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);recordedChunks=[];recorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};recorder.onstop=async()=>{const blob=new Blob(recordedChunks,{type:recorder.mimeType||'video/webm'});await saveItem(blob,'video');downloadBlob(blob,`vxacam-${Date.now()}.webm`);toast('Video berhasil disimpan')};recorder.start(250);recording=true;recordStart=Date.now();$('shutter').classList.add('recording');$('timer').classList.add('show');timerInterval=setInterval(()=>{const s=Math.floor((Date.now()-recordStart)/1000);$('timer').textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`},250);toast('Perekaman dimulai')}catch(e){toast('Perekaman tidak didukung browser')}
+ }
+ function stopRecording(){if(recorder&&recording){recorder.stop();recording=false;clearInterval(timerInterval);$('shutter').classList.remove('recording');$('timer').classList.remove('show')}}
+ async function setMode(next){if(recording)stopRecording();mode=next;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$('shutter').setAttribute('aria-label',mode==='video'?'Mulai atau berhenti merekam':'Ambil foto');$('flashBtn').style.display=mode==='video'?'none':'grid';$('zoomControls').style.display='flex';if(mode==='pro')$('settingsOverlay').classList.add('open');if(!stream)await startCamera()}
+ $('shutter').addEventListener('click',()=>{if(mode==='video'){recording?stopRecording():startRecording()}else takePhoto()});
+ document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+ document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('click',()=>setZoom(Number(b.dataset.zoom))));
+ $('switchBtn').onclick=async()=>{if(recording)stopRecording();facing=facing==='environment'?'user':'environment';currentZoom=1;await startCamera()};
+ $('flashBtn').onclick=async()=>{const caps=track?.getCapabilities?.()||{};if(!caps.torch){toast('Flash / torch tidak didukung kamera');return}flashMode=flashMode==='off'?'on':'off';try{await track.applyConstraints({advanced:[{torch:flashMode==='on'}]});$('flashBtn').style.background=flashMode==='on'?'rgba(255,255,255,.32)':'rgba(0,0,0,.28)';toast(flashMode==='on'?'Flash aktif':'Flash mati')}catch(e){toast('Flash tidak dapat diaktifkan')}};
+ $('settingsBtn').onclick=()=>$('settingsOverlay').classList.add('open');$('galleryBtn').onclick=async()=>{await loadGallery();$('galleryOverlay').classList.add('open')};
+ $('fullBtn').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){toast('Fullscreen tidak tersedia')}}
+ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('open'));
+ ['settingsOverlay','galleryOverlay'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)e.currentTarget.classList.remove('open')}));
+ $('retryBtn').onclick=startCamera;
+ $('quality').onchange=()=>startCamera();
+ $('photoQuality').oninput=e=>$('photoQualityOut').textContent=e.target.value+'%';
+ $('exposure').oninput=async e=>{const v=Number(e.target.value);$('exposureOut').textContent=v.toFixed(1);if(track)await applyConstraint('exposureCompensation',v)};
+ $('focus').oninput=async e=>{const v=Number(e.target.value);$('focusOut').textContent=v.toFixed(2);await applyConstraint('focusDistance',v)};
+ $('whiteBalance').onchange=async e=>{await applyConstraint('whiteBalanceMode',e.target.value)};
+ window.addEventListener('pagehide',()=>{if(recording)stopRecording();if(stream)stream.getTracks().forEach(t=>t.stop())});
+ loadGallery();startCamera();
+})();
+</script>
+</body>
+</html>
